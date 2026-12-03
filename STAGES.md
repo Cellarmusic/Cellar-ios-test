@@ -8,15 +8,15 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started
 
 | Stage | What | Status |
 |---|---|---|
-| 1 | Repo + CI | 🔄 pushed, waiting for first Actions run |
-| 2 | Fix compile errors | ⏳ |
-| 3 | Check simulator screenshots | ⏳ |
+| 1 | Repo + CI | ✅ |
+| 2 | Fix compile errors | ✅ none: first run green |
+| 3 | Check simulator screenshots | 🔄 app launches without crashing; screenshots still to review |
 | 4 | Friend sideloads the .ipa and tests on a real iPhone | ⏳ |
 | 5 | Fixes from the real-device test | ⏳ |
 
 ---
 
-## Stage 1 — Repo + CI 🔄
+## Stage 1 — Repo + CI ✅
 - Repo: https://github.com/Cellarmusic/Cellar-ios-test
 - Workflow: `.github/workflows/ios-build.yml`, runs on every push (or by hand: Actions tab → iOS build → Run workflow).
 - Each run:
@@ -33,9 +33,9 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started
 Progress:
 - [x] Workflow moved to `.github/workflows/` and extended (ipa + simulator run)
 - [x] Pushed to `main`
-- [ ] First run finished (green or red — either is fine, red just means Stage 2 has work)
+- [x] First run finished: green (2026-12-03, commit bfc5366, run https://github.com/Cellarmusic/Cellar-ios-test/actions/runs/47148021566)
 
-## Stage 2 — Fix compile errors ⏳
+## Stage 2 — Fix compile errors ✅
 - Open the failed run → the red step → search the log for `error:` (or download `build-sim.log` / `build-device.log`
   from the screenshots-and-logs artifact).
 - Likely spots: `CellarStoragePlugin.swift` (never compiled), the podspec, `setup-ios.js` (PlistBuddy / file paths,
@@ -43,17 +43,17 @@ Progress:
 - Paste the errors to Claude, fix, push, repeat until both builds are green.
 
 Progress:
-- [ ] Simulator build green
-- [ ] iPhone (unsigned) build green
+- [x] Simulator build green (first try)
+- [x] iPhone (unsigned) build green (first try)
 
-## Stage 3 — Check the simulator screenshots ⏳
+## Stage 3 — Check the simulator screenshots 🔄
 - Download `Cellar-iOS-screenshots-and-logs` and look at `01-after-5s.png` and `02-after-20s.png`.
 - Expect: Cellar's UI with the bottom tab bar, not a white/black screen or the launch image stuck.
 - A blank screen usually means a JS error: check `sim-app.log`.
 - The simulator can't test folder picking with real music or locked-screen audio; that's Stage 4.
 
 Progress:
-- [ ] App launches without crashing
+- [x] App launches without crashing (CI crash check passed)
 - [ ] Screenshot shows the real UI
 
 ## Stage 4 — Real iPhone via a friend (free Apple ID) ⏳
