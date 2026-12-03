@@ -48,6 +48,7 @@ Progress:
 
 ## Stage 3 — Check the simulator screenshots 🔄
 - Download `Cellar-iOS-screenshots-and-logs` and look at `01-after-5s.png` and `02-after-20s.png`.
+- Also usable interactively: upload `Cellar-simulator.zip` (inside the Cellar-iOS-simulator artifact) to appetize.io.
 - Expect: Cellar's UI with the bottom tab bar, not a white/black screen or the launch image stuck.
 - A blank screen usually means a JS error: check `sim-app.log`.
 - The simulator can't test folder picking with real music or locked-screen audio; that's Stage 4.
@@ -84,4 +85,7 @@ Test checklist (friend reports back with screenshots / screen recordings):
 
 | # | Problem | Fix | Re-tested |
 |---|---|---|---|
-| | | | |
+| 1 | (Appetize) Header pushed down under the notch: top safe area applied twice | `#app` top padding removed on mobile; header keeps it | ⏳ check on Appetize |
+| 2 | (Appetize) Search text looked off-center: magnifier icon hidden behind the glass input | Icon raised above the input | ⏳ |
+| 3 | (Appetize) Settings button had no box, unlike the menu button | Same glass box as the menu button | ⏳ |
+| 4 | (Appetize) "Nothing here yet." stuck to the bottom of the empty-library card | Spacing + centered | ⏳ |
