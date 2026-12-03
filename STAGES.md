@@ -11,7 +11,7 @@ Status key: ✅ done · 🔄 in progress · ⏳ not started
 | 1 | Repo + CI | ✅ |
 | 2 | Fix compile errors | ✅ none: first run green |
 | 3 | Check simulator screenshots | 🔄 app launches without crashing; screenshots still to review |
-| 4 | Friend sideloads the .ipa and tests on a real iPhone | ⏳ |
+| 4 | Friend sideloads the .ipa and tests on a real iPhone | 🔄 iOS 1.0.0 beta published, waiting for the friend's test |
 | 5 | Fixes from the real-device test | ⏳ |
 
 ---
@@ -60,7 +60,7 @@ Progress:
 ## Stage 4 — Real iPhone via a friend (free Apple ID) ⏳
 What the friend needs: an iPhone, a Windows PC or Mac, a cable, and a free Apple ID (theirs or a new throwaway one).
 
-1. Download `Cellar-unsigned.ipa` from the latest green run and send it to them.
+1. Send them the release: https://github.com/Cellarmusic/Cellar/releases/tag/ios-1.0.0 (`Cellar-iOS-1.0.0.ipa`, from run 47171231613 / commit a40f81d). The install steps are in the release notes and the Cellar README.
 2. They install **Sideloadly** (Windows/Mac) — or **AltStore** (AltServer on the PC + AltStore on the phone).
 3. Plug in the iPhone, drop the .ipa into Sideloadly, sign in with the Apple ID, Start.
    (Sideloadly signs it with a free personal certificate.)
