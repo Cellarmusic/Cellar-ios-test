@@ -1,0 +1,10 @@
+{
+  "name": "cellar-storage",
+  "version": "1.0.0",
+  "description": "Cellar folder access on iOS: system folder picker with persistent access.",
+  "license": "UNLICENSED",
+  "private": true,
+  "files": ["ios/", "CellarStorage.podspec"],
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": "^6.0.0" }
+}

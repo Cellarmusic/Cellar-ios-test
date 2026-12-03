@@ -1,0 +1,24 @@
+{
+  "name": "cellar-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts/setup-android.js",
+    "sync": "cap sync android",
+    "open": "cap open android",
+    "run": "cap run android",
+    "setup:ios": "node scripts/setup-ios.js",
+    "sync:ios": "cap sync ios",
+    "open:ios": "cap open ios",
+    "run:ios": "cap run ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/ios": "^6.1.0",
+    "cellar-storage": "file:plugins/cellar-storage"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}

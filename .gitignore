@@ -1,0 +1,28 @@
+node_modules/
+.DS_Store
+.idea/
+*.iml
+ios/App/Pods/
+ios/App/App/public/
+ios/DerivedData/
+xcuserdata/
+build/
+
+# iOS project is generated in CI by `npm run setup:ios`
+/ios/
+# CI / build outputs
+Payload/
+*.ipa
+*.apk
+*.aab
+Cellar-simulator.zip
+screenshots/
+crash-reports/
+*.log
+# Secrets / signing keys
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.mobileprovision

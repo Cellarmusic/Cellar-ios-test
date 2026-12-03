@@ -1,0 +1,159 @@
+name: iOS build
+
+# Builds Cellar for iOS on GitHub's free macOS runner (no Apple device or paid account needed):
+#   1. Simulator build -> boots an iPhone simulator, installs + launches the app, screenshots it,
+#      and fails the run if the app crashed.
+#   2. Unsigned iPhone build -> Cellar-unsigned.ipa, to be signed and sideloaded with
+#      Sideloadly / AltStore using a free Apple ID (see STAGES.md, Stage 4).
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  BUNDLE_ID: app.cellar.player
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Install and set up iOS project
+        run: npm run setup:ios
+
+      # ---------- Simulator build ----------
+      - name: Build for iOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tee build-sim.log
+
+      - name: Package simulator app
+        run: |
+          cd build/sim/Build/Products/Debug-iphonesimulator
+          zip -qry "$GITHUB_WORKSPACE/Cellar-simulator.zip" App.app
+
+      # ---------- Unsigned iPhone (.ipa) build ----------
+      - name: Build for iPhone (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee build-device.log
+
+      - name: Package unsigned .ipa
+        run: |
+          rm -rf Payload
+          mkdir Payload
+          cp -R build/device/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry Cellar-unsigned.ipa Payload
+          ls -lh Cellar-unsigned.ipa
+
+      # ---------- Run on the simulator ----------
+      - name: Boot simulator, install, launch, screenshot
+        run: |
+          set -euo pipefail
+          mkdir -p screenshots crash-reports
+
+          # Newest available iPhone simulator on this runner
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys, re
+          d = json.load(sys.stdin)["devices"]
+          best = None
+          for runtime, devs in d.items():
+              if "iOS" not in runtime: continue
+              ver = tuple(int(x) for x in re.findall(r"\d+", runtime.split("iOS")[-1]))
+              for dev in devs:
+                  if dev["name"].startswith("iPhone") and (best is None or ver > best[0]):
+                      best = (ver, dev["udid"], dev["name"], runtime)
+          print(best[1]); print(best[2], best[3], file=sys.stderr)
+          ')
+          echo "Simulator: $UDID"
+
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/sim/Build/Products/Debug-iphonesimulator/App.app
+
+          # Record the app's log while it runs
+          xcrun simctl spawn "$UDID" log stream --level debug --predicate 'process == "App"' > sim-app.log 2>&1 &
+          LOGPID=$!
+
+          OUT=$(xcrun simctl launch "$UDID" "$BUNDLE_ID")
+          echo "$OUT"
+          PID=${OUT##*: }
+
+          sleep 5
+          xcrun simctl io "$UDID" screenshot screenshots/01-after-5s.png
+          sleep 15
+          xcrun simctl io "$UDID" screenshot screenshots/02-after-20s.png
+
+          kill $LOGPID 2>/dev/null || true
+
+          # Crash check: the app process must still be alive, and no crash report for App
+          CRASHED=0
+          if ! kill -0 "$PID" 2>/dev/null; then
+            echo "::error::Cellar (pid $PID) is no longer running on the simulator: it crashed or quit."
+            CRASHED=1
+          fi
+          find ~/Library/Logs/DiagnosticReports -name 'App*' -newer Cellar-simulator.zip -exec cp {} crash-reports/ \; 2>/dev/null || true
+          if [ -n "$(ls -A crash-reports)" ]; then
+            echo "::error::Crash report(s) found for App:"; ls crash-reports
+            CRASHED=1
+          fi
+          exit $CRASHED
+
+      # ---------- Artifacts (uploaded even when a step fails) ----------
+      - name: Upload .ipa (unsigned, for sideloading)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cellar-iOS-unsigned-ipa
+          path: Cellar-unsigned.ipa
+          if-no-files-found: warn
+
+      - name: Upload simulator app
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cellar-iOS-simulator
+          path: Cellar-simulator.zip
+          if-no-files-found: warn
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cellar-iOS-screenshots-and-logs
+          path: |
+            screenshots/
+            crash-reports/
+            sim-app.log
+            build-sim.log
+            build-device.log
+          if-no-files-found: warn

@@ -1,0 +1,87 @@
+# Cellar for iOS — plan with no Apple devices, no paid account
+
+The iOS code (Swift plugin in `plugins/cellar-storage`, `scripts/setup-ios.js`) was written but never compiled.
+Everything below is free: GitHub Actions' macOS runner does the building, a simulator does the first test,
+and a friend's iPhone does the real test using a free Apple ID.
+
+Status key: ✅ done · 🔄 in progress · ⏳ not started
+
+| Stage | What | Status |
+|---|---|---|
+| 1 | Repo + CI | 🔄 pushed, waiting for first Actions run |
+| 2 | Fix compile errors | ⏳ |
+| 3 | Check simulator screenshots | ⏳ |
+| 4 | Friend sideloads the .ipa and tests on a real iPhone | ⏳ |
+| 5 | Fixes from the real-device test | ⏳ |
+
+---
+
+## Stage 1 — Repo + CI 🔄
+- Repo: https://github.com/Cellarmusic/Cellar-ios-test
+- Workflow: `.github/workflows/ios-build.yml`, runs on every push (or by hand: Actions tab → iOS build → Run workflow).
+- Each run:
+  1. `npm run setup:ios` (creates `ios/`, Info.plist background audio, icon, launch screen, `cap sync`).
+  2. Simulator build (Debug, `iphonesimulator`).
+  3. Unsigned iPhone build (Release, `iphoneos`, `CODE_SIGNING_ALLOWED=NO`) → `Payload/App.app` zipped as `Cellar-unsigned.ipa`.
+  4. Boots the newest iPhone simulator, installs and launches `app.cellar.player`, takes screenshots at 5 s and 20 s,
+     and **fails the run if the app crashed** (process gone or a crash report present).
+- Artifacts (bottom of the run page, kept 90 days):
+  - `Cellar-iOS-unsigned-ipa` → the .ipa for Stage 4
+  - `Cellar-iOS-simulator` → `App.app` for the simulator
+  - `Cellar-iOS-screenshots-and-logs` → screenshots, app log, crash reports, full build logs
+
+Progress:
+- [x] Workflow moved to `.github/workflows/` and extended (ipa + simulator run)
+- [x] Pushed to `main`
+- [ ] First run finished (green or red — either is fine, red just means Stage 2 has work)
+
+## Stage 2 — Fix compile errors ⏳
+- Open the failed run → the red step → search the log for `error:` (or download `build-sim.log` / `build-device.log`
+  from the screenshots-and-logs artifact).
+- Likely spots: `CellarStoragePlugin.swift` (never compiled), the podspec, `setup-ios.js` (PlistBuddy / file paths,
+  Xcode version on the runner).
+- Paste the errors to Claude, fix, push, repeat until both builds are green.
+
+Progress:
+- [ ] Simulator build green
+- [ ] iPhone (unsigned) build green
+
+## Stage 3 — Check the simulator screenshots ⏳
+- Download `Cellar-iOS-screenshots-and-logs` and look at `01-after-5s.png` and `02-after-20s.png`.
+- Expect: Cellar's UI with the bottom tab bar, not a white/black screen or the launch image stuck.
+- A blank screen usually means a JS error: check `sim-app.log`.
+- The simulator can't test folder picking with real music or locked-screen audio; that's Stage 4.
+
+Progress:
+- [ ] App launches without crashing
+- [ ] Screenshot shows the real UI
+
+## Stage 4 — Real iPhone via a friend (free Apple ID) ⏳
+What the friend needs: an iPhone, a Windows PC or Mac, a cable, and a free Apple ID (theirs or a new throwaway one).
+
+1. Download `Cellar-unsigned.ipa` from the latest green run and send it to them.
+2. They install **Sideloadly** (Windows/Mac) — or **AltStore** (AltServer on the PC + AltStore on the phone).
+3. Plug in the iPhone, drop the .ipa into Sideloadly, sign in with the Apple ID, Start.
+   (Sideloadly signs it with a free personal certificate.)
+4. On the iPhone: Settings → General → VPN & Device Management → trust the developer profile.
+   On iOS 16+ also turn on Settings → Privacy & Security → **Developer Mode** (phone restarts).
+5. Limits of a free Apple ID: the app **expires after 7 days** (re-sign with Sideloadly/AltStore to refresh;
+   AltStore can do it automatically over Wi-Fi), max 3 sideloaded apps, 10 app IDs per week.
+
+Test checklist (friend reports back with screenshots / screen recordings):
+- [ ] **Folder scan**: pick a music folder (On My iPhone → Cellar, or iCloud Drive with downloaded files);
+      tracks appear with titles, artists, artwork; restart the app — folder is still there.
+- [ ] **Playback**: mp3, flac, m4a, wav play; seek works; next/previous; shuffle/repeat.
+- [ ] **Locked-screen playback**: lock the phone mid-song — keeps playing, goes to the next track,
+      lock screen / Control Center shows title + artwork and the play/pause/next buttons work.
+- [ ] **Touch layout**: tab bar, mini player, full-screen player (swipe up/down), long-press action sheet,
+      nothing hidden under the notch / home indicator, scrolling feels right.
+- [ ] Anything else odd (slow first scan, heat, battery).
+
+## Stage 5 — Fixes ⏳
+- Turn each Stage 4 failure into a fix, push, wait for green CI, send the new .ipa, friend re-tests that item.
+- Track them here:
+
+| # | Problem | Fix | Re-tested |
+|---|---|---|---|
+| | | | |
