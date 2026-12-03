@@ -1392,7 +1392,7 @@ wallpaper:()=>cd('Wallpaper','PNG, JPG, WebP, GIF, MP4 or WebM',`<div class=wp-p
 audio:()=>cd('Playback','Transitions between songs',tg('Song fades','fade','Fade songs in and out')+sl('Fade-in','fin',0,10,.5,'s',{dep:'fade'})+sl('Fade-out','fout',0,10,.5,'s',{dep:'fade'}))
 +cd('Interface sounds','Feedback when you click around',tg('UI click sounds','click','A crisp, soft mouse click on buttons, tabs and menus')+sl('Click volume','clickVol',0,100,1,'%',{dep:'click'})),
 viz:()=>`<section class="cd vzp${S.cfg.viz?'':' isoff'}"><canvas></canvas><span class=tag>Live preview</span><div class=off>Visualizer is off</div></section>`
-+cd('Audio visualizer','Shown on Now Playing and in the player bar',tg('Audio visualizer','viz')+so('Visualizer style','vizStyle',[['wave','Minimal waveform'],['bars','Vertical bars'],['circle','Circular'],['spectrum','Smooth spectrum'],['atmos','Atmospheric waves']],{dep:'viz'})+sl('Sensitivity','vizSens',.5,3,.1,'',{dep:'viz'})+sl('Size','vizH',120,420,10,'px',{dep:'viz'})+sg('Position','vizPos',[['center','Center'],['top','Top'],['bottom','Bottom']],{dep:'viz'})),
++cd('Audio visualizer','Shown on Now Playing and in the player bar',tg('Audio visualizer','viz')+so('Visualizer style','vizStyle',[['wave','Minimal waveform'],['bars','Vertical bars'],['circle','Circular'],['spectrum','Smooth spectrum'],['atmos','Atmospheric waves'],['theme','Match UI style']],{dep:'viz'})+sl('Sensitivity','vizSens',.5,3,.1,'',{dep:'viz'})+sl('Size','vizH',120,420,10,'px',{dep:'viz'})+sg('Position','vizPos',[['center','Center'],['top','Top'],['bottom','Bottom']],{dep:'viz'})),
 effects:()=>cd('Background blur','Soften the wallpaper behind your music',tg('Page-specific blur','blurOn','Blur the wallpaper behind page content')+tg('Homepage blur','blurHome',null,{dep:'blurOn'})+tg('Other pages blur','blurOther',null,{dep:'blurOn'})+sl('Blur intensity','blurPx',0,30,1,'px',{dep:'blurOn'}))
 +cd('Motion','Transitions and movement',tg('Interface animations','anim','Page transitions, hover effects and beat-reactive motion')+tg('Premium transitions','pmotion','Smooth fades between pages and settings tabs, with soft staggered reveals',{dep:'anim'})),
 general:()=>cd('Music library','Folders Cellar scans for music',foldersHtml()+`<div class=cf><button class=btn onclick="pickFolder()">Add folder</button><button class="btn g" onclick="syncLib()">Rescan</button><button class="btn g" onclick="S.hidden=[];persist();syncLib()">Restore removed songs (${S.hidden.length})</button></div>`)
@@ -1989,6 +1989,7 @@ body.playing:is(.ui-glass,.ui-aurora) #fp .fpc .big{animation:fpBeat var(--hb,1.
 @media(prefers-reduced-motion:reduce){body.playing #fp .fpc .big{animation:none!important}}
 .card img{image-rendering:auto}
 /* ===== v7: alignment fixes (iOS notch / header) ===== */
+html,body{overflow:hidden;max-width:100%;overscroll-behavior:none}#aurora{clip-path:inset(0)}
 .sb>svg{z-index:1}
 @media(max-width:900px){
 #app{padding-top:0!important}
@@ -2022,16 +2023,16 @@ const prev=window.paint,PX=new WeakMap(),STY=['glass','aurora','soft','y2k','min
 let cc=null,ct=0;
 const cols=()=>{const n=performance.now();if(cc&&n-ct<800)return cc;const cs=getComputedStyle(document.documentElement),g=k=>cs.getPropertyValue(k).trim();ct=n;return cc=[g('--au1')||'#8B6CFF',g('--au2')||'#3D7BFF',g('--au3')||'#2CD3C1',g('--ac')||'#A78BFA']};
 const rect=(g,x,y,w,h,r)=>{if(h<=0)return;if(g.roundRect&&r>0){g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}else g.fillRect(x,y,w,h)};
-window.paint=function(c){
- if(c.id!=='fvz')return prev(c);
+function themed(c){
  const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
  const sty=STY.find(s=>document.body.classList.contains('ui-'+s))||'glass';
  const d=devicePixelRatio>1?2:1;if(c.width!==w*d||c.height!==h*d){c.width=w*d;c.height=h*d}
  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
  const F0=typeof fdata!=='undefined'&&fdata?fdata:null,N=F0?F0.length:0,k=(S.cfg.vizSens||1.5)/1.5,
- P={glass:[7,4,0,0],aurora:[6,4,0,0],soft:[7,4,18,14],y2k:[6,3,0,0],minimal:[2,5,0,0],none:[8,3,0,0]}[sty],
- bw=w<300&&sty!=='minimal'?P[0]-1:P[0],gp=P[1],px=P[2],uw=w-px*2,n=Math.max(8,Math.floor((uw+gp)/(bw+gp))),ox=(uw-(n*(bw+gp)-gp))/2+px,
- refl=sty==='y2k'||sty==='glass',base=Math.round(sty==='soft'?h-P[3]:sty==='none'||sty==='minimal'?h-4:h*(refl?.8:.9));
+ cp=h<70,
+ P=(cp?{glass:[2,1,0,0],aurora:[2,1,0,0],soft:[2,1,0,2],y2k:[3,2,0,0],minimal:[1,2,0,0],none:[2,1,0,0]}:{glass:[7,4,0,0],aurora:[6,4,0,0],soft:[7,4,18,14],y2k:[6,3,0,0],minimal:[2,5,0,0],none:[8,3,0,0]})[sty],
+ bw=cp?P[0]:(w<300&&sty!=='minimal'?P[0]-1:P[0]),gp=P[1],px=P[2],uw=w-px*2,n=Math.max(8,Math.floor((uw+gp)/(bw+gp))),ox=(uw-(n*(bw+gp)-gp))/2+px,
+ refl=sty==='y2k'||sty==='glass',base=Math.round(sty==='soft'?h-P[3]:sty==='none'||sty==='minimal'?h-(cp?2:4):h*(refl?(cp?.74:.8):.9));
  let st=PX.get(c);if(!st||st.v.length!==n){st={v:new Float32Array(n),pk:new Float32Array(n),mx:.5,kk:0};PX.set(c,st)}
  let m=0,kick=0;if(N){const lim=Math.floor(N*.5);for(let i=1;i<lim;i++)if(F0[i]>m)m=F0[i];for(let i=1;i<7;i++)kick+=F0[i];kick=Math.min(1,Math.max(0,(kick/6/255-.35)*2.2))}
  st.mx=Math.max(m/255,st.mx*.994,.4);st.kk+=(kick-st.kk)*(kick>st.kk?.7:.12);
@@ -2040,30 +2041,34 @@ window.paint=function(c){
   const f=Math.pow(i/(n-1),1.5),idx=Math.min(N-1,Math.floor(f*N*.5)+(i?1:0)),
   v=N?Math.min(1,Math.pow(F0[idx]/255*gain*(.85+.55*f),1.15)):0;
   st.v[i]+=(v-st.v[i])*(v>st.v[i]?.75:.22);st.pk[i]=Math.max(st.v[i],st.pk[i]-.014)}
- const [a1,a2,a3,ac]=cols(),X=i=>ox+i*(bw+gp);
+ const [a1,a2,a3,ac]=cols(),X=i=>ox+i*(bw+gp),RGB=typeof accRGB!=='undefined'?accRGB:'167,139,250';
  const glow=(rgb,a)=>{const R=base*.92,sx=Math.max(1,w*.6/R);g.save();g.translate(w/2,base);g.scale(sx,1);const rg=g.createRadialGradient(0,0,0,0,0,R);rg.addColorStop(0,'rgba('+rgb+','+a.toFixed(3)+')');rg.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=rg;g.fillRect(-w,-h,2*w,2*h);g.restore();g.globalCompositeOperation='destination-in';const mk=g.createLinearGradient(0,0,0,h);mk.addColorStop(0,'rgba(0,0,0,0)');mk.addColorStop(.3,'rgba(0,0,0,1)');mk.addColorStop(.72,'rgba(0,0,0,1)');mk.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=mk;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over'};
  if(sty==='y2k'){
-  const seg=Math.max(3,Math.round(h/44)),sg=2,p=seg+sg,top=Math.floor(base/p),bot=Math.floor((h-base)/p);
+  const seg=cp?2:Math.max(3,Math.round(h/44)),sg=2,p=seg+sg,top=Math.floor(base/p),bot=Math.floor((h-base)/p);
   if(st.kk>.02)glow('150,140,255',.38*st.kk);
   const gr=g.createLinearGradient(ox,0,w-ox,0);gr.addColorStop(0,'#5b8cff');gr.addColorStop(.35,'#a78bfa');gr.addColorStop(.62,'#f0b0ff');gr.addColorStop(.85,'#e8ecff');gr.addColorStop(1,'#8fb2ff');g.fillStyle=gr;
   for(let i=0;i<n;i++){const rows=Math.max(1,Math.min(top,Math.round(st.v[i]*top))),x=X(i);
    for(let r=0;r<rows;r++){g.globalAlpha=Math.min(1,.55+.45*(r/Math.max(1,top-1))+.2*st.kk);g.fillRect(x,base-(r+1)*p+sg,bw,seg)}
    const rr=Math.min(rows,bot);for(let r=0;r<rr;r++){g.globalAlpha=.3*(1-r/(bot+.5));g.fillRect(x,base+r*p+sg,bw,seg)}}
   g.globalAlpha=.95;g.fillStyle='#eef1ff';
-  for(let i=0;i<n;i++){if(st.pk[i]<.05)continue;const r=Math.min(top-1,Math.floor(st.pk[i]*top));g.fillRect(X(i),base-(r+1)*p+sg,bw,2)}
+  for(let i=0;i<n;i++){if(st.pk[i]<.05)continue;const r=Math.min(top-1,Math.floor(st.pk[i]*top));g.fillRect(X(i),base-(r+1)*p+sg,bw,cp?1:2)}
  }else{
-  const room=base-(sty==='soft'?P[3]:4),bh=i=>Math.max(sty==='minimal'?2:bw,st.v[i]*room);
-  if((sty==='glass'||sty==='aurora')&&st.kk>.02)glow(typeof accRGB!=='undefined'?accRGB:'150,140,255',.4*st.kk);
+  const room=base-(sty==='soft'?P[3]:(cp?1:4)),bh=i=>Math.max(sty==='minimal'?(cp?1:2):bw,st.v[i]*room);
+  if((sty==='glass'||sty==='aurora')&&st.kk>.02)glow(RGB,.4*st.kk);
   if(sty==='soft'){g.fillStyle='rgba(255,255,255,.045)';for(let i=0;i<n;i++)rect(g,X(i),base-room,bw,room,bw/2)}
-  if(sty==='glass'){const gr=g.createLinearGradient(0,base,0,0);gr.addColorStop(0,'rgba('+(typeof accRGB!=='undefined'?accRGB:'167,139,250')+',.4)');gr.addColorStop(1,'rgba(255,255,255,.95)');g.fillStyle=gr}
-  else if(sty==='aurora'){const gr=g.createLinearGradient(ox,0,w-ox,0);gr.addColorStop(0,a1);gr.addColorStop(.5,a2);gr.addColorStop(1,a3);g.fillStyle=gr;g.shadowColor=a2;g.shadowBlur=12}
+  if(sty==='glass'){const gr=g.createLinearGradient(0,base,0,0);gr.addColorStop(0,'rgba('+RGB+',.4)');gr.addColorStop(1,'rgba(255,255,255,.95)');g.fillStyle=gr}
+  else if(sty==='aurora'){const gr=g.createLinearGradient(ox,0,w-ox,0);gr.addColorStop(0,a1);gr.addColorStop(.5,a2);gr.addColorStop(1,a3);g.fillStyle=gr;g.shadowColor=a2;g.shadowBlur=cp?5:12}
   else if(sty==='minimal')g.fillStyle='rgba(255,255,255,.88)';
   else g.fillStyle=ac;
   for(let i=0;i<n;i++){const hh=bh(i);rect(g,X(i),base-hh,bw,hh,sty==='minimal'||sty==='none'?(sty==='none'?2:0):bw/2)}
   g.shadowBlur=0;g.shadowColor='transparent';
-  if(sty==='glass'){g.fillStyle='rgba(255,255,255,.14)';for(let i=0;i<n;i++)rect(g,X(i),base+4,bw,Math.min(bh(i)*.32,h-base-5),bw/2)}
+  if(sty==='glass'){g.fillStyle='rgba(255,255,255,.14)';for(let i=0;i<n;i++)rect(g,X(i),base+(cp?2:4),bw,Math.min(bh(i)*.32,h-base-(cp?3:5)),bw/2)}
   if(sty==='minimal'){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(px,base+2,w-px*2,1)}
  }
- g.globalAlpha=1};
+ g.globalAlpha=1}
+/* "Match UI style" on every visualizer; the full player keeps its per-style look whatever the setting */
+window.paint=function(c){
+ if(S.cfg.vizStyle==='theme'||c.id==='fvz')return themed(c);
+ return prev(c)};
 })();
 </script>

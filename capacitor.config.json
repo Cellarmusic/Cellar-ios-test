@@ -3,6 +3,13 @@
   "appName": "Cellar",
   "webDir": "www",
   "backgroundColor": "#0b0b0b",
-  "server": { "androidScheme": "http" },
-  "android": { "allowMixedContent": true }
+  "server": {
+    "androidScheme": "http"
+  },
+  "android": {
+    "allowMixedContent": true
+  },
+  "ios": {
+    "scrollEnabled": false
+  }
 }

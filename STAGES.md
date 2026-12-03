@@ -85,7 +85,9 @@ Test checklist (friend reports back with screenshots / screen recordings):
 
 | # | Problem | Fix | Re-tested |
 |---|---|---|---|
-| 1 | (Appetize) Header pushed down under the notch: top safe area applied twice | `#app` top padding removed on mobile; header keeps it | ⏳ check on Appetize |
-| 2 | (Appetize) Search text looked off-center: magnifier icon hidden behind the glass input | Icon raised above the input | ⏳ |
-| 3 | (Appetize) Settings button had no box, unlike the menu button | Same glass box as the menu button | ⏳ |
-| 4 | (Appetize) "Nothing here yet." stuck to the bottom of the empty-library card | Spacing + centered | ⏳ |
+| 1 | (Appetize) Header pushed down under the notch: top safe area applied twice | `#app` top padding removed on mobile; header keeps it | ✅ |
+| 2 | (Appetize) Search text looked off-center: magnifier icon hidden behind the glass input | Icon raised above the input | ✅ |
+| 3 | (Appetize) Settings button had no box, unlike the menu button | Same glass box as the menu button | ✅ |
+| 4 | (Appetize) "Nothing here yet." stuck to the bottom of the empty-library card | Spacing + centered | ✅ |
+| 5 | (Appetize, iOS 18.2 and older) Whole page a few px wider than the screen: header shifted left, settings button cut off. Fine on iOS 26 | Native web-view scrolling off (`ios.scrollEnabled: false`), page clipped to screen width | ⏳ check on iOS 18 |
+| 6 | Feature: "Match UI style" visualizer (from the PC app) | New option in Settings › Visualizer; works on Now Playing, player bar and preview | ⏳ |
